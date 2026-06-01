@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habuild - AI Strategy Prototype</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --panel-bg: #1e293b;
+      --primary: #ec4899;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-color: transparent;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard Layouts */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .instructor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background-color: var(--panel-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .panel h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Video & CV Section */
+    .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-placeholder {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.5;
+    }
+
+    .cv-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+
+    .skeleton-line {
+      position: absolute;
+      background-color: var(--primary);
+      height: 4px;
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .skeleton-point {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background-color: #fff;
+      border: 3px solid var(--primary);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .cv-alert {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(245, 158, 11, 0.9);
+      color: #000;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* CTV Nudge */
+    .ctv-nudge {
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2));
+      border: 1px solid var(--secondary);
+      padding: 1rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .ctv-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.2s;
+    }
+
+    .ctv-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* WhatsApp & Bot Sections */
+    .chat-mockup {
+      background: #0b141a;
+      border-radius: 12px;
+      padding: 1rem;
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .chat-bot {
+      background: #202c33;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    .chat-user {
+      background: #005c4b;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    /* AI Call Bot Dashboard */
+    .churn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .churn-item {
+      background: rgba(255,255,255,0.05);
+      padding: 1rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .risk-high { color: #ef4444; font-weight: 600; }
+    .risk-medium { color: var(--warning); font-weight: 600; }
+    .risk-low { color: var(--success); font-weight: 600; }
+
+    .bot-action {
+      font-size: 0.8rem;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Instructor Analytics Cards */
+    .stat-card {
+      background: rgba(255,255,255,0.05);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .stat-card h3 {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    @keyframes pulse {
+      0% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    .layout-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Habuild Product Vision</h1>
+    <p>Demonstrating distinct experiences for Users and Instructors</p>
+  </header>
+
+  <!-- Tab Controls -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('user')">
+      <i data-lucide="smartphone"></i> User App Experience
+    </button>
+    <button class="tab-btn" onclick="switchTab('instructor')">
+      <i data-lucide="layout-dashboard"></i> Instructor / Admin Dashboard
+    </button>
+  </div>
+
+  <!-- USER TAB -->
+  <div id="user-tab" class="tab-content active">
+    <div class="grid-layout">
+      <!-- Left Column: Video Experience & CV -->
+      <div class="layout-col">
+        <div class="panel">
+          <h2><i data-lucide="scan-line"></i> Runtime Posture Correction (Edge AI)</h2>
+          <div class="video-container">
+            <!-- Abstract representation of a user doing yoga -->
+            <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=1200&h=675" alt="Yoga" class="video-placeholder">
+            
+            <!-- Mock CV Skeleton -->
+            <div class="cv-overlay">
+              <div class="skeleton-line" style="top: 30%; left: 50%; width: 100px; transform: rotate(80deg);"></div>
+              <div class="skeleton-line" style="top: 45%; left: 45%; width: 80px; transform: rotate(20deg);"></div>
+              <div class="skeleton-line" style="top: 60%; left: 55%; width: 110px; transform: rotate(110deg); background-color: #ef4444; box-shadow: 0 0 10px #ef4444;"></div>
+              
+              <div class="skeleton-point" style="top: 20%; left: 48%;"></div> 
+              <div class="skeleton-point" style="top: 38%; left: 51%;"></div> 
+              <div class="skeleton-point" style="top: 65%; left: 51%;"></div> 
+              <div class="skeleton-point" style="top: 80%; left: 47%; border-color: #ef4444;"></div> 
+
+              <div class="cv-alert">
+                <i data-lucide="alert-triangle"></i> Keep your knees straight (Shalabhasan)
+              </div>
+            </div>
+          </div>
+
+          <!-- CTV Nudge Section -->
+          <div class="ctv-nudge">
+            <div>
+              <h3 style="margin-bottom: 0.25rem;">Avoid the "Confusion of the Screen"</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem;">Cast to your Smart TV to see postures clearly without breaking your form.</p>
+            </div>
+            <button class="ctv-btn">
+              <i data-lucide="cast"></i> Cast to TV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: WhatsApp Feedback -->
+      <div class="layout-col">
+        <div class="panel">
+          <h2><i data-lucide="message-circle"></i> GenAI Personalized Feedback</h2>
+          <div class="chat-mockup">
+            <div class="chat-bubble chat-bot">
+              <strong>Habuild Bot</strong><br>
+              Great session today! We noticed your knees were bending during Shalabhasan.
+            </div>
+            <div class="chat-bubble chat-bot" style="display: flex; gap: 10px; align-items: center;">
+              <div style="width: 50px; height: 50px; background: #334155; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="play-circle"></i>
+              </div>
+              <div>
+                <em>AI Generated Tip</em><br>
+                <span style="color: #60a5fa; cursor: pointer;">Watch 15s correction</span>
+              </div>
+            </div>
+            <div class="chat-bubble chat-user">
+              11
+            </div>
+            <div class="chat-bot chat-bubble">
+              Awesome! You've pledged for tomorrow's back pain session. See you on the mat!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTOR TAB -->
+  <div id="instructor-tab" class="tab-content">
+    <div class="instructor-layout">
+      
+      <!-- Panel 1: Cohort Health & Analytics -->
+      <div class="panel">
+        <h2><i data-lucide="bar-chart-2"></i> Daily Cohort Analytics</h2>
+        <div class="stat-card">
+          <h3>Total CTV Casters Today</h3>
+          <div class="value">4,208</div>
+          <p style="color: var(--success); font-size: 0.85rem;"><i data-lucide="trending-up" size="14"></i> +12% from yesterday</p>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--primary);">
+          <h3>WA Pledges ('11' / '10')</h3>
+          <div class="value">12,504</div>
+          <p style="color: var(--success); font-size: 0.85rem;"><i data-lucide="trending-up" size="14"></i> High Micro-Commitment</p>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--warning);">
+          <h3>Top Posture Error Today</h3>
+          <div class="value" style="font-size: 1.5rem;">Shalabhasan (Knee Bend)</div>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Detected in 28% of CV-enabled sessions</p>
+        </div>
+      </div>
+
+      <!-- Panel 2: AI Call-Bot Retention System -->
+      <div class="panel" style="grid-column: span 2;">
+        <h2><i data-lucide="phone-call"></i> Predictive ML & AI Bot Interventions</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Review automated interventions performed by the Aisha AI Call-Bot to mitigate user churn.</p>
+        
+        <div class="churn-list">
+          <div class="churn-item">
+            <div>
+              <h4>Rahul M. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Morning 7AM)</span></h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: Missed 2 consecutive sessions</p>
+              <div class="bot-action"><i data-lucide="check-circle" size="14"></i> Intervention Success: Aisha AI rescheduled user to 6 PM Evening Batch</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="risk-high">92% Initial Churn Risk</div>
+              <div class="risk-low" style="font-size: 0.85rem; margin-top: 0.25rem;">Mitigated</div>
+            </div>
+          </div>
+
+          <div class="churn-item">
+            <div>
+              <h4>Priya S. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Evening 6PM)</span></h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: Missed 1 session, Low CTV Usage</p>
+              <div class="bot-action" style="color: var(--warning)"><i data-lucide="message-square" size="14"></i> Intervention: Automated WA Nudge Sent with CTV Gamification</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="risk-medium">65% Initial Churn Risk</div>
+              <div style="font-size: 0.85rem; color: var(--warning); margin-top: 0.25rem;">Awaiting response</div>
+            </div>
+          </div>
+
+          <div class="churn-item">
+            <div>
+              <h4>Amit K. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Laughter Yoga)</span></h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: High Engagement, 30-Day Streak</p>
+              <div class="bot-action" style="color: var(--primary)"><i data-lucide="star" size="14"></i> Action: Sent Premium Subscription Upgrade Offer</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="risk-low">5% Churn Risk</div>
+              <div style="font-size: 0.85rem; color: var(--success); margin-top: 0.25rem;">High Conversion Intent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tabId) {
+      // Update buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      // Update content
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(tabId + '-tab').classList.add('active');
+    }
+  </script>
+</body>
+</html>
