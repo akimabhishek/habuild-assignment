@@ -3,391 +3,1506 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Habuild - AI Strategy Prototype</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>Habuild - Interactive Prototype</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <style>
     :root {
-      --bg-color: #0f172a;
-      --panel-bg: #1e293b;
+      --bg-color: #0b0f19;
+      --bg-gradient: radial-gradient(circle at top left, #2e1065, #0b0f19, #020617);
       --primary: #ec4899;
       --secondary: #8b5cf6;
       --success: #10b981;
       --warning: #f59e0b;
+      --danger: #ef4444;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --glass-bg: rgba(30, 41, 59, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.08);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
     
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bg-color);
+      background: var(--bg-gradient);
       color: var(--text-main);
-      padding: 2rem;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    header h1 {
-      font-size: 2.5rem;
+    /* Typography & Utilities */
+    h1, h2, h3 { font-weight: 700; margin-bottom: 0.5rem; }
+    .text-gradient {
       background: linear-gradient(to right, var(--primary), var(--secondary));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 0.5rem;
+    }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-4 { gap: 1rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .glass-panel:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      border-color: rgba(255,255,255,0.15);
     }
 
-    header p {
-      color: var(--text-muted);
-      font-size: 1.1rem;
+    .neon-border {
+      border: 1px solid transparent !important;
+      background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box,
+                  linear-gradient(135deg, var(--secondary), var(--success)) border-box !important;
     }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      color: white;
       padding: 0.75rem 1.5rem;
-      border-radius: 8px;
+      border-radius: 12px;
       font-weight: 600;
-      font-size: 1rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 0.5rem;
       transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.05);
+      box-shadow: none;
+      border-color: rgba(255,255,255,0.2);
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      border-color: transparent;
-    }
-
-    .tab-content {
+    /* Screens & Layouts */
+    .screen {
       display: none;
-      animation: fadeIn 0.4s ease;
+      min-height: 100vh;
+      padding: 2rem;
+      animation: fadeIn 0.5s ease-out forwards;
     }
-
-    .tab-content.active {
-      display: block;
-    }
-
+    .screen.active { display: block; }
+    
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(15px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Dashboard Layouts */
-    .grid-layout {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
+    /* Selection Screen */
+    #selection-screen {
+      display: none; /* Handled by JS active class */
+    }
+    #selection-screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    
+    .role-cards { display: flex; gap: 2rem; margin-top: 3rem; flex-wrap: wrap; justify-content: center; }
+    .role-card {
+      width: 280px;
+      height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box,
+                  linear-gradient(135deg, var(--primary), var(--secondary)) border-box;
+      border-radius: 24px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .role-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+    }
+    .role-card i {
+      width: 80px; height: 80px;
+      color: var(--primary);
+    }
+    .role-card h2 { font-size: 1.8rem; }
+
+    /* App Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 2rem;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
     }
 
-    .instructor-layout {
+    /* Grid Layouts */
+    .main-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr;
       gap: 2rem;
       max-width: 1400px;
       margin: 0 auto;
     }
-
-    .panel {
-      background-color: var(--panel-bg);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.05);
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
     }
 
-    .panel h2 {
-      font-size: 1.25rem;
+    /* Focus Mode */
+    .focus-mode-active {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 999;
+      padding: 0 !important; margin: 0; background: #000; display: flex; flex-direction: column;
+    }
+    .focus-mode-active .app-header,
+    .focus-mode-active .top-banner,
+    .focus-mode-active .stream-stats-bar,
+    .focus-mode-active .right-col,
+    .focus-mode-active .upcoming-sessions-bar { display: none !important; }
+    .focus-mode-active .interaction-bar { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); }
+    .focus-mode-active .main-grid { display: flex; flex-direction: row; height: 100vh; margin: 0; padding: 2rem 2rem 7rem 2rem; gap: 2rem; width: 100vw; box-sizing: border-box; justify-content: center; }
+    .focus-mode-active .left-col { flex: 1.5; height: 100%; position: relative; display: flex; flex-direction: column; }
+    .focus-mode-active .center-col { flex: 1; height: 100%; display: flex; flex-direction: column; }
+    .focus-mode-active .instructor-video-container { flex: 1; height: 100% !important; margin: 0 !important; box-shadow: 0 10px 40px rgba(0,0,0,0.5); border-radius: 20px; }
+    .focus-mode-active .user-feed-card { height: 100% !important; display: flex !important; flex: 1 !important; flex-direction: column; }
+    .focus-mode-active .user-video-container { height: 100% !important; width: 100% !important; flex: 1; margin: 0 !important; border-radius: 20px !important; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+    .video-off-mode.focus-mode-active .center-col { display: none !important; }
+    .video-off-mode.focus-mode-active .left-col { flex: 1; max-width: 1000px; margin: 0 auto; }
+    
+    #instructor-app .main-grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+    
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-300px) scale(1.5); }
+    }
+    .floating-emoji {
+      position: absolute;
+      bottom: 20%;
+      font-size: 2.5rem;
+      animation: floatUp 1.5s ease-out forwards;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* ---- Student UI specific ---- */
+    /* Split Video */
+    .split-video-container {
+      display: flex;
+      gap: 1rem;
+      height: 400px;
       margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .split-video-container { flex-direction: column; height: auto; }
+      .video-box { height: 300px; }
+    }
+    .video-box {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+    .video-instructor { flex: 2; position: relative; }
+    .video-user { flex: 1; border: 2px solid var(--secondary); }
+    .video-placeholder {
+      width: 100%; height: 100%; object-fit: cover; opacity: 0.8;
+    }
+    .video-label {
+      position: absolute; top: 1rem; left: 1rem;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.8rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .live-badge {
+      width: 8px; height: 8px; background: var(--danger); border-radius: 50%;
+      box-shadow: 0 0 10px var(--danger); animation: blink 1.5s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* User Skeleton */
+    .skeleton-line { position: absolute; background: var(--success); height: 4px; border-radius: 2px; transform-origin: center; animation: cvSway 3s infinite ease-in-out; }
+    .skeleton-point { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid var(--success); border-radius: 50%; transform: translate(-50%, -50%); animation: cvPulse 2s infinite ease-in-out; }
+    .error-point { border-color: var(--danger); box-shadow: 0 0 10px var(--danger); background: var(--danger); animation: cvErrorPulse 1s infinite alternate; }
+    .error-line { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    
+    @keyframes cvSway {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -3px; }
+    }
+    @keyframes cvPulse {
+      0%, 100% { margin-top: 0; box-shadow: 0 0 5px var(--success); }
+      50% { margin-top: -3px; box-shadow: 0 0 15px var(--success); }
+    }
+    @keyframes cvErrorPulse {
+      0% { box-shadow: 0 0 5px var(--danger); margin-top: 0; }
+      100% { box-shadow: 0 0 12px var(--danger); margin-top: -2px; }
+    }
+    .posture-alert {
+      position: absolute; bottom: 5rem; left: 50%; transform: translateX(-50%);
+      background: rgba(239, 68, 68, 0.9); padding: 0.5rem 1rem; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;
+      white-space: nowrap; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 100% { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+
+    /* Video Controls Overlay */
+    .video-controls-overlay {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 0.5rem 1rem;
+      display: flex;
+      gap: 1rem;
+      z-index: 10;
+    }
+    .control-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .control-btn.muted {
+      background: var(--danger);
+      color: white;
     }
 
-    /* Video & CV Section */
-    .video-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
+    /* Badges */
+    .badge-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .video-placeholder {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.5;
+    /* Live Interaction */
+    .interaction-bar {
+      display: flex; gap: 1rem; padding: 1rem;
+      background: rgba(255,255,255,0.05); border-radius: 16px; justify-content: center;
+      align-items: center; flex-wrap: wrap;
+    }
+    .emoji-btn {
+      background: rgba(255,255,255,0.1); border: none; font-size: 1.5rem;
+      width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .emoji-btn:hover { transform: scale(1.2); background: rgba(255,255,255,0.2); }
+
+    /* Progress Ring */
+    .progress-ring { position: relative; width: 120px; height: 120px; margin: 0 auto; }
+    .progress-ring svg { transform: rotate(-90deg); }
+    .progress-ring circle {
+      fill: transparent; stroke-width: 10; stroke-linecap: round;
+    }
+    .ring-bg { stroke: rgba(255,255,255,0.1); }
+    .ring-fg { stroke: var(--primary); stroke-dasharray: 314; stroke-dashoffset: 314; transition: stroke-dashoffset 1.5s ease-out; }
+    .progress-text {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center; font-weight: 700; font-size: 1.2rem;
     }
 
-    .cv-overlay {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      pointer-events: none;
+    /* List Items */
+    .insight-list { display: flex; flex-direction: column; gap: 1rem; }
+    .insight-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.8rem; background: rgba(0,0,0,0.2); border-radius: 12px;
     }
 
-    .skeleton-line {
-      position: absolute;
-      background-color: var(--primary);
-      height: 4px;
-      border-radius: 2px;
-      box-shadow: 0 0 10px var(--primary);
+    /* ---- Instructor UI specific ---- */
+    .search-bar {
+      display: flex; gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .search-input {
+      flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+      color: white; padding: 0.8rem 1.2rem; border-radius: 12px; font-family: inherit;
+      outline: none; transition: border-color 0.3s;
+    }
+    .search-input:focus { border-color: var(--secondary); }
+
+    /* Engagement Graph */
+    .engagement-graph {
+      display: flex; align-items: flex-end; gap: 8px; height: 100px;
+      padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 12px;
+      overflow: hidden; margin-top: 1rem;
+    }
+    .engagement-graph .bar {
+      flex: 1; background: var(--primary); border-radius: 4px 4px 0 0;
+      animation: barPulse 2s infinite alternate ease-in-out; opacity: 0.8; transform-origin: bottom;
+    }
+    .engagement-graph .bar:nth-child(2n) { animation-delay: 0.5s; background: var(--secondary); }
+    .engagement-graph .bar:nth-child(3n) { animation-delay: 1s; }
+    @keyframes barPulse { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
+
+    /* Contribution Grid */
+    .contribution-grid-container { margin-bottom: 1rem; }
+    .contribution-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .grid-box { aspect-ratio: 1; border-radius: 4px; background: rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s; }
+    .grid-box:hover { transform: scale(1.2); }
+    .grid-box.attended { background: var(--success); }
+    .grid-box.missed { background: var(--danger); }
+    .grid-box.upcoming { background: rgba(255,255,255,0.05); border: 1px dashed var(--glass-border); }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-box {
+      background: rgba(0,0,0,0.2); padding: 1.2rem; border-radius: 16px;
+      border-left: 4px solid var(--primary);
+    }
+    .stat-value { font-size: 1.8rem; font-weight: 700; margin: 0.5rem 0; }
+
+    /* Alert Banner */
+    .alert-banner {
+      background: linear-gradient(to right, rgba(239, 68, 68, 0.2), transparent);
+      border-left: 4px solid var(--danger); padding: 1.5rem; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
     }
 
-    .skeleton-point {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      background-color: #fff;
-      border: 3px solid var(--primary);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 10px var(--primary);
+    /* Timeline / History */
+    .timeline { position: relative; padding-left: 1.5rem; margin-top: 1rem; }
+    .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--glass-border); }
+    .timeline-item { position: relative; padding-bottom: 1.5rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.8rem; top: 0.2rem; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--secondary); border: 2px solid var(--bg-color);
     }
 
-    .cv-alert {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(245, 158, 11, 0.9);
-      color: #000;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      animation: pulse 2s infinite;
-    }
-
-    /* CTV Nudge */
-    .ctv-nudge {
-      margin-top: 1.5rem;
-      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2));
-      border: 1px solid var(--secondary);
-      padding: 1rem;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    /* Toast Notification */
+    .toast-container { position: fixed; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: 1rem; z-index: 1000; }
+    .toast { background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); color: white; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 0.8rem; animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: translateX(100%); }
+    .toast.hide { animation: fadeOut 0.3s ease forwards; }
+    @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeOut { to { opacity: 0; transform: scale(0.9); } }
     
-    .ctv-btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: transform 0.2s;
+    /* Modal */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-content { background: var(--bg-color); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem; width: 90%; max-width: 600px; transform: scale(0.9); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    .close-modal { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.1); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+    .close-modal:hover { background: rgba(255,255,255,0.2); }
+    .video-placeholder-container { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1rem; position: relative; overflow: hidden; }
+    
+    .camera-off-avatar {
+      display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--bg-color); flex-direction: column; align-items: center; justify-content: center;
+      color: var(--text-muted); z-index: 5;
     }
+    .camera-off-avatar.active { display: flex; }
 
-    .ctv-btn:hover {
-      transform: translateY(-2px);
+    /* Custom select for instructor */
+    .batch-select {
+      background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--glass-border);
+      padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.9rem; outline: none; cursor: pointer;
     }
-
-    /* WhatsApp & Bot Sections */
-    .chat-mockup {
-      background: #0b141a;
-      border-radius: 12px;
-      padding: 1rem;
-      height: 300px;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      overflow-y: auto;
+    .batch-select option { background: var(--bg-color); color: white; }
+    
+    .engagement-graph-container {
+      display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; padding: 1rem;
+      background: rgba(0,0,0,0.2); border-radius: 12px;
     }
-
-    .chat-bubble {
-      max-width: 85%;
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      line-height: 1.4;
+    .engagement-bars {
+      display: flex; align-items: flex-end; gap: 4px; height: 100px;
     }
-
-    .chat-bot {
-      background: #202c33;
-      align-self: flex-start;
-      border-bottom-left-radius: 2px;
+    .engagement-bar-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .engagement-bar {
+      width: 100%; background: var(--primary); border-radius: 4px 4px 0 0; opacity: 0.8;
+      transition: height 0.3s ease;
     }
-
-    .chat-user {
-      background: #005c4b;
-      align-self: flex-end;
-      border-bottom-right-radius: 2px;
+    .engagement-count { font-size: 0.65rem; color: var(--success); font-weight: 700; margin-bottom: -2px; }
+    .engagement-time { font-size: 0.6rem; color: var(--text-muted); }
+    
+    .tooltip { position: relative; display: inline-block; cursor: help; }
+    .tooltip .tooltiptext {
+      visibility: hidden; width: 140px; background-color: rgba(15, 23, 42, 0.9);
+      color: #fff; text-align: center; border-radius: 6px; padding: 5px; position: absolute;
+      z-index: 1; bottom: 125%; left: 50%; margin-left: -70px; opacity: 0; transition: opacity 0.3s;
+      font-size: 0.75rem; border: 1px solid var(--glass-border);
     }
+    .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
 
-    /* AI Call Bot Dashboard */
-    .churn-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
+    /* Loading Overlay */
+    #loading-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--bg-gradient); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
     }
+    #loading-overlay.active { opacity: 1; visibility: visible; }
+    
+    /* Animations & Interactivity */
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    .btn:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(236, 72, 153, 0.4); }
+    .btn:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .btn-outline:active { background: rgba(255,255,255,0.1); }
+    .btn-outline:focus { outline: 2px solid rgba(255,255,255,0.5); }
+    .emoji-btn:active { transform: scale(0.9); }
+    .role-card:focus { outline: 2px solid var(--primary); outline-offset: 4px; }
+    /* Student App Scoped Styles */
+    #student-app .main-grid { grid-template-columns: 2.5fr 1.2fr 1fr; }
+    @media (max-width: 1200px) { #student-app .main-grid { grid-template-columns: 1fr; } }
+    .top-banner { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .stream-stats-bar { background: rgba(0, 0, 0, 0.3); border-radius: 12px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+    .stat-item { display: flex; flex-direction: column; align-items: center; }
+    .stat-item .value { font-weight: 700; color: var(--text-main); font-size: 1.1rem; }
+    .stat-item .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+    .chat-message { padding: 0.8rem; border-radius: 12px; margin-bottom: 0.8rem; background: rgba(255,255,255,0.05); font-size: 0.9rem; }
+    .chat-message.ai { background: rgba(236, 72, 153, 0.1); border-left: 2px solid var(--primary); }
+    .upcoming-sessions-bar { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+    .ai-status-indicators { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; z-index: 20; }
+    .ai-status-icon { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+    .ai-status-icon.active { color: var(--success); }
+    .ai-status-icon.inactive { color: var(--danger); }
+    #student-app .instructor-video-container { position: relative; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 10px 20px rgba(0,0,0,0.4); height: 500px; }
+    #student-app .user-video-container { position: relative; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid var(--secondary); height: 250px; margin-bottom: 1rem; }
+    
+    .focus-mode-active .hide-in-focus { display: none !important; }
+    .focus-mode-active .user-feed-card { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
 
-    .churn-item {
-      background: rgba(255,255,255,0.05);
-      padding: 1rem;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .risk-high { color: #ef4444; font-weight: 600; }
-    .risk-medium { color: var(--warning); font-weight: 600; }
-    .risk-low { color: var(--success); font-weight: 600; }
-
-    .bot-action {
-      font-size: 0.8rem;
-      color: var(--success);
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      margin-top: 0.25rem;
-    }
-
-    /* Instructor Analytics Cards */
-    .stat-card {
-      background: rgba(255,255,255,0.05);
-      padding: 1.5rem;
-      border-radius: 12px;
-      margin-bottom: 1rem;
-      border-left: 4px solid var(--secondary);
-    }
-
-    .stat-card h3 {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
-    }
-
-    .stat-card .value {
-      font-size: 2rem;
-      font-weight: 700;
-    }
-
-    @keyframes pulse {
-      0% { transform: translateX(-50%) scale(1); }
-      50% { transform: translateX(-50%) scale(1.05); }
-      100% { transform: translateX(-50%) scale(1); }
-    }
-
-    .layout-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-    }
-
+    .stat-box, .insight-item { cursor: pointer; transition: transform 0.2s, background 0.2s; }
+    .stat-box:hover, .insight-item:hover { transform: translateY(-2px); background: rgba(255,255,255,0.1); }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>Habuild Product Vision</h1>
-    <p>Demonstrating distinct experiences for Users and Instructors</p>
-  </header>
-
-  <!-- Tab Controls -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('user')">
-      <i data-lucide="smartphone"></i> User App Experience
-    </button>
-    <button class="tab-btn" onclick="switchTab('instructor')">
-      <i data-lucide="layout-dashboard"></i> Instructor / Admin Dashboard
-    </button>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <i data-lucide="loader" class="spin" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 1rem;"></i>
+    <h2 class="text-gradient">Connecting to Secure Studio...</h2>
   </div>
 
-  <!-- USER TAB -->
-  <div id="user-tab" class="tab-content active">
-    <div class="grid-layout">
-      <!-- Left Column: Video Experience & CV -->
-      <div class="layout-col">
-        <div class="panel">
-          <h2><i data-lucide="scan-line"></i> Runtime Posture Correction (Edge AI)</h2>
-          <div class="video-container">
-            <!-- Abstract representation of a user doing yoga -->
-            <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=1200&h=675" alt="Yoga" class="video-placeholder">
-            
-            <!-- Mock CV Skeleton -->
-            <div class="cv-overlay">
-              <div class="skeleton-line" style="top: 30%; left: 50%; width: 100px; transform: rotate(80deg);"></div>
-              <div class="skeleton-line" style="top: 45%; left: 45%; width: 80px; transform: rotate(20deg);"></div>
-              <div class="skeleton-line" style="top: 60%; left: 55%; width: 110px; transform: rotate(110deg); background-color: #ef4444; box-shadow: 0 0 10px #ef4444;"></div>
-              
-              <div class="skeleton-point" style="top: 20%; left: 48%;"></div> 
-              <div class="skeleton-point" style="top: 38%; left: 51%;"></div> 
-              <div class="skeleton-point" style="top: 65%; left: 51%;"></div> 
-              <div class="skeleton-point" style="top: 80%; left: 47%; border-color: #ef4444;"></div> 
+  <!-- Selection Screen -->
+  <div id="selection-screen" class="screen active">
+    <div class="text-center">
+      <h1 class="text-gradient" style="font-size: 3rem; margin-bottom: 1rem;">Welcome to Habuild</h1>
+      <p class="text-muted" style="font-size: 1.2rem;">Select your role to explore the prototype</p>
+      
+      <div class="role-cards">
+        <div class="role-card" onclick="openApp('student')" role="button" tabindex="0" onkeydown="if(event.key==='Enter') openApp('student')">
+          <i data-lucide="user"></i>
+          <h2>Student</h2>
+          <p class="text-muted text-sm text-center" style="padding: 0 1.5rem;">Experience the AI-powered live session UI with real-time feedback.</p>
+        </div>
+        <div class="role-card" onclick="openApp('instructor')" role="button" tabindex="0" onkeydown="if(event.key==='Enter') openApp('instructor')">
+          <i data-lucide="layout-dashboard"></i>
+          <h2>Instructor</h2>
+          <p class="text-muted text-sm text-center" style="padding: 0 1.5rem;">Manage cohorts, view analytics, and track student health & history.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
-              <div class="cv-alert">
-                <i data-lucide="alert-triangle"></i> Keep your knees straight (Shalabhasan)
-              </div>
+  <!-- App Container (Student) -->
+  <div id="student-app" class="screen">
+
+    
+    <header class="app-header">
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 class="text-gradient" style="font-size: 1.8rem; display: inline-block; margin: 0;">Habuild</h1>
+          <span style="font-weight: 300; font-size: 1.2rem; color: var(--text-muted); margin-left: 0.5rem;">| Studio</span>
+        </div>
+        <span class="flex items-center gap-2 text-sm font-bold" style="color: var(--success); padding: 0.4rem 1rem; border-radius: 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+          <div class="live-badge" style="background: var(--success); box-shadow: 0 0 10px var(--success);"></div> Studio Online
+        </span>
+      </div>
+      <div class="flex gap-4 items-center">
+        <div style="position: relative; cursor: pointer;" onclick="showToast('New announcements available!', 'bell')">
+          <i data-lucide="bell" style="color: var(--text-muted);"></i>
+          <span style="position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--bg-color);"></span>
+        </div>
+        <button class="btn" onclick="openDashboard()">
+          <i data-lucide="layout-dashboard"></i> View Dashboard
+        </button>
+        <button class="btn btn-outline" onclick="goHome()">
+          <i data-lucide="log-out"></i> Exit
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Banner -->
+    <div class="top-banner">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2" style="background: rgba(239, 68, 68, 0.2); padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3);">
+          <div class="live-badge"></div>
+          <span class="text-sm font-bold" style="color: var(--danger); letter-spacing: 1px;">LIVE NOW</span>
+        </div>
+        <div>
+          <h2 style="margin: 0; font-size: 1.2rem;">Surya Namaskar Flow</h2>
+          <div class="text-xs text-muted mt-1">Instructor: Sneha J.</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex flex-col items-end">
+          <div class="text-xs text-muted uppercase">Time Elapsed</div>
+          <div class="font-bold text-gradient" style="font-size: 1.2rem; font-variant-numeric: tabular-nums;">45:12</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Col: Main Video & Core Stats -->
+      <div class="left-col">
+        <div class="instructor-video-container" id="instructor-video-box">
+          <div style="position: absolute; bottom: 1.5rem; left: 1.5rem; display: flex; gap: 0.5rem; z-index: 10;">
+            <div style="background: rgba(239, 68, 68, 0.9); padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: bold; color: white;">LIVE</div>
+            <div style="background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: bold; color: white;">1080p HD</div>
+          </div>
+          <video src="https://cdn.pixabay.com/video/2020/05/24/40141-424756536_tiny.mp4" class="video-placeholder" autoplay loop muted playsinline style="object-fit: cover; width: 100%; height: 100%;"></video>
+        </div>
+
+        <div class="glass-panel interaction-bar" style="margin-top: 1.5rem; justify-content: center; gap: 1rem; flex-wrap: nowrap; align-items: center;">
+          <button class="emoji-btn" title="Heart" aria-label="Send Heart Emoji" onclick="triggerEmojiShower('❤️')">❤️</button>
+          <button class="emoji-btn" title="Clap" aria-label="Send Clap Emoji" onclick="triggerEmojiShower('👏')">👏</button>
+          <button class="emoji-btn" title="Fire" aria-label="Send Fire Emoji" onclick="triggerEmojiShower('🔥')">🔥</button>
+          <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.2); margin: 0 0.5rem;"></div>
+          <button class="btn btn-outline" onclick="toggleFocusMode()" id="focus-btn" style="border-radius: 20px; white-space: nowrap;">
+            <i data-lucide="maximize"></i> Focus Mode
+          </button>
+          <button class="btn btn-outline" style="border-radius: 20px; white-space: nowrap;" onclick="showToast('Hand raised for questions', 'info')">
+            <i data-lucide="hand"></i> Raise Hand
+          </button>
+          <button class="btn btn-outline ctv-btn" style="border-radius: 20px; white-space: nowrap;" onclick="castToTV()">
+            <i data-lucide="tv"></i> Cast to TV
+          </button>
+        </div>
+
+        <div class="stream-stats-bar">
+          <div class="stat-item">
+            <div class="value">2,450</div>
+            <div class="label">Live Viewers</div>
+          </div>
+          <div class="stat-item">
+            <div class="value" style="color: var(--success);">94%</div>
+            <div class="label">Engagement</div>
+          </div>
+          <div class="stat-item">
+            <div class="value">12.5k</div>
+            <div class="label">Reactions</div>
+          </div>
+          <div class="stat-item">
+            <div class="value" style="color: var(--primary);">Excellent</div>
+            <div class="label">Stream Quality</div>
+          </div>
+        </div>
+
+        <!-- Bottom Section: Upcoming Sessions -->
+        <div class="upcoming-sessions-bar">
+          <div class="flex items-center gap-4">
+            <div style="background: rgba(30, 41, 59, 0.8); padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border);">
+              <i data-lucide="calendar" size="24" style="color: var(--secondary);"></i>
+            </div>
+            <div>
+              <h2 class="text-sm text-muted uppercase mb-1">Up Next</h2>
+              <div style="font-weight: bold; font-size: 1.1rem;">Core Strengthening Flow</div>
+              <div class="text-sm text-muted">Tomorrow, 07:00 AM • with Sneha J.</div>
+            </div>
+          </div>
+          <button class="btn" onclick="showToast('Added to Calendar!', 'check')">
+            <i data-lucide="calendar-plus"></i> Add to Calendar
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Col: AI Feed & Live Chat -->
+      <div class="center-col flex" style="flex-direction: column; gap: 1.5rem;">
+        
+        <!-- User Feed AI Card -->
+        <div class="glass-panel user-feed-card" style="padding: 1rem;">
+          <div class="flex justify-between items-center mb-3 hide-in-focus">
+            <h2 class="text-sm font-bold text-gradient" style="margin: 0;"><i data-lucide="cpu" size="16" style="display: inline; vertical-align: text-bottom;"></i> AI Posture Tracking</h2>
+            <span class="text-xs" style="background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 0.2rem 0.6rem; border-radius: 12px;">Active</span>
+          </div>
+          
+          <div class="user-video-container">
+            <div class="camera-off-avatar" id="camera-off-avatar">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--glass-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; font-size: 1.5rem; border: 1px solid var(--glass-border);">👤</div>
+              <div class="text-sm">Camera Off</div>
+            </div>
+            <video src="https://cdn.pixabay.com/video/2020/05/18/39566-422896561_tiny.mp4" class="video-placeholder" id="user-video-feed" style="transform: scaleX(-1); object-fit: cover; width: 100%; height: 100%;" autoplay loop muted playsinline></video>
+            
+            <!-- AI CV Overlay (Mock) -->
+            <div style="position: absolute; top:0; left:0; width:100%; height:100%;">
+               <div class="skeleton-line" style="top: 35%; left: 50%; width: 40px; transform: rotate(80deg);"></div>
+               <div class="skeleton-line" style="top: 25%; left: 45%; width: 30px; transform: rotate(30deg);"></div>
+               <div class="skeleton-line" style="top: 60%; left: 55%; width: 50px; transform: rotate(110deg);"></div>
+               <div class="skeleton-point" style="top: 25%; left: 50%;"></div>
+               <div class="skeleton-point" style="top: 50%; left: 45%;"></div>
+               <div class="skeleton-point" style="top: 75%; left: 48%;"></div>
+            </div>
+
+            <!-- Video Controls Overlay -->
+            <div class="video-controls-overlay" id="user-video-controls" style="bottom: 0.5rem; padding: 0.4rem 0.8rem; gap: 0.5rem;">
+               <button class="control-btn" id="interaction-video-btn" onclick="toggleVideo()" title="Turn off camera" style="width: 32px; height: 32px;"><i data-lucide="video" size="14"></i></button>
+               <button class="control-btn" id="mic-btn" onclick="toggleMic()" title="Toggle Mic" style="width: 32px; height: 32px;"><i data-lucide="mic" size="14"></i></button>
+               <button class="control-btn" onclick="openSettingsModal()" title="Settings" style="width: 32px; height: 32px;"><i data-lucide="settings" size="14"></i></button>
             </div>
           </div>
 
-          <!-- CTV Nudge Section -->
-          <div class="ctv-nudge">
-            <div>
-              <h3 style="margin-bottom: 0.25rem;">Avoid the "Confusion of the Screen"</h3>
-              <p style="color: var(--text-muted); font-size: 0.9rem;">Cast to your Smart TV to see postures clearly without breaking your form.</p>
+          <div class="hide-in-focus" style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.8rem;">
+            <div class="text-sm font-bold mb-1">Pose Detected: Extended Side Angle</div>
+            <div class="text-sm text-success flex items-center gap-1 mb-2"><i data-lucide="check-circle" size="14"></i> Great alignment!</div>
+            <div class="text-xs text-muted" style="border-left: 2px solid var(--secondary); padding-left: 0.5rem;">
+              <span class="font-bold text-white">Tip:</span> Keep your back leg straight and grounded through the outer edge of your foot.
             </div>
-            <button class="ctv-btn">
-              <i data-lucide="cast"></i> Cast to TV
+          </div>
+        </div>
+
+        <!-- Live Chat -->
+        <div class="glass-panel hide-in-focus" style="display: flex; flex-direction: column; flex: 1;">
+          <h2 class="text-sm text-muted uppercase mb-3">Live Chat</h2>
+          <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; margin-bottom: 1rem; padding-right: 0.5rem;">
+            <div class="chat-message ai">
+              <span class="font-bold" style="color: var(--primary);"><i data-lucide="bot" size="14" style="display: inline;"></i> Aisha (AI):</span> We noticed your knee is slightly bent. <span style="color: #60a5fa; cursor: pointer; text-decoration: underline;" onclick="openVideoModal()">Watch 15s Correction</span>
+            </div>
+            <div class="chat-message">
+              <span class="font-bold text-muted">Instructor:</span> Keep breathing deeply, everyone! Let's hold for 3 more breaths.
+            </div>
+            <div class="chat-message">
+              <span class="font-bold text-muted">Priya S.:</span> Loving this flow today! 🧘‍♀️✨
+            </div>
+            <div class="chat-message">
+              <span class="font-bold text-muted">Rahul M.:</span> The alignment tips are really helping.
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" class="search-input" style="flex: 1; padding: 0.8rem; background: rgba(0,0,0,0.4);" placeholder="Say something...">
+            <button class="btn" style="padding: 0 1.2rem; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary));" onclick="showToast('Message sent', 'check')">
+              <i data-lucide="send" size="18"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Col: Now Playing & Progress -->
+      <div class="right-col flex" style="flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Now Playing Card -->
+        <div class="glass-panel" style="position: relative; overflow: hidden;">
+          <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.1);">
+            <div style="width: 75%; height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary);"></div>
+          </div>
+          <h2 class="text-xs text-muted uppercase mt-2">Now Playing</h2>
+          <h3 style="font-size: 1.2rem; line-height: 1.4;" class="mb-2">Morning Yoga for Flexibility</h3>
+          <p class="text-sm text-muted flex items-center gap-2 mb-4"><i data-lucide="clock" size="14"></i> 07:00 AM - 08:00 AM (Batch A)</p>
+          <div class="flex justify-between text-xs font-bold">
+            <span>45:12</span>
+            <span class="text-muted">60:00</span>
+          </div>
+        </div>
+
+        <!-- Goal Progress -->
+        <div class="glass-panel flex items-center justify-between neon-border active-panel">
+          <div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Goal Progress</h2>
+            <p class="text-muted">You're doing great this month!</p>
+          </div>
+          <div class="progress-ring" style="width: 100px; height: 100px; margin: 0;">
+            <svg width="100" height="100">
+              <circle class="ring-bg" cx="50" cy="50" r="40" stroke-width="8"></circle>
+              <circle class="ring-fg" cx="50" cy="50" r="40" stroke-width="8" style="stroke-dasharray: 251; stroke-dashoffset: 62.75; transition: stroke-dashoffset 1s ease;"></circle>
+            </svg>
+            <div class="progress-text" style="font-size: 1.2rem;">75%</div>
+          </div>
+        </div>
+
+        <!-- Recent Achievements -->
+        <div class="glass-panel">
+          <h2 class="text-sm text-muted uppercase mb-4">Recent Achievements</h2>
+          <div class="flex gap-4">
+            <div class="flex" style="flex-direction: column; align-items: center; gap: 0.5rem;">
+              <div class="badge-icon" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1)); border-color: rgba(37, 99, 235, 0.5); box-shadow: 0 0 15px rgba(37, 99, 235, 0.2); width: 50px; height: 50px; font-size: 1.2rem;">
+                <i data-lucide="activity" style="color: #3b82f6;" size="20"></i>
+              </div>
+              <div class="text-xs font-bold text-center">Posture Pro</div>
+            </div>
+            <div class="flex" style="flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0.5;">
+              <div class="badge-icon" style="background: rgba(255,255,255,0.05); border-color: var(--glass-border); width: 50px; height: 50px; font-size: 1.2rem;">
+                <i data-lucide="lock" style="color: var(--text-muted);" size="20"></i>
+              </div>
+              <div class="text-xs font-bold text-center">10 Day Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Progress -->
+        <div class="glass-panel">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm text-muted uppercase" style="margin:0; letter-spacing: 0.5px;">Habuild Pro Package</h2>
+            <a href="#" class="text-xs" style="color: #60a5fa; text-decoration: none;">View Details</a>
+          </div>
+          
+          <h3 class="text-xs text-muted uppercase mb-4" style="letter-spacing: 0.5px;">Weekly Progress</h3>
+          
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+            <!-- Days Row -->
+            <div class="text-xs text-muted mb-2">Mon</div>
+            <div class="text-xs text-muted mb-2">Tue</div>
+            <div class="text-xs text-muted mb-2">Wed</div>
+            <div class="text-xs text-muted mb-2">Thu</div>
+            <div class="text-xs text-muted mb-2">Fri</div>
+            <div class="text-xs text-muted mb-2">Sat</div>
+            <div class="text-xs text-muted mb-2">Sun</div>
+            
+            <!-- Icons Row -->
+            <div style="display: flex; justify-content: center;"><i data-lucide="check-circle-2" style="color: var(--success); fill: rgba(16,185,129,0.2);"></i></div>
+            <div style="display: flex; justify-content: center;"><i data-lucide="x-circle" style="color: var(--danger); fill: rgba(239,68,68,0.2);"></i></div>
+            <div style="display: flex; justify-content: center;"><i data-lucide="check-circle-2" style="color: var(--success); fill: rgba(16,185,129,0.2);"></i></div>
+            <div style="display: flex; justify-content: center;"><i data-lucide="check-circle-2" style="color: var(--success); fill: rgba(16,185,129,0.2);"></i></div>
+            <div style="display: flex; justify-content: center;"><div style="width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);"></div></div>
+            <div style="display: flex; justify-content: center;"><div style="width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);"></div></div>
+            <div style="display: flex; justify-content: center;"><div style="width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);"></div></div>
+          </div>
+          
+          <div class="flex gap-3">
+             <div class="flex" style="flex-direction: column; flex: 1; background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; align-items: center; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="text-xs text-muted mb-1">Attended</div>
+                <div style="font-weight: 600; color: var(--success); font-size: 1.2rem;">15</div>
+             </div>
+             <div class="flex" style="flex-direction: column; flex: 1; background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; align-items: center; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="text-xs text-muted mb-1">Missed</div>
+                <div style="font-weight: 600; color: var(--danger); font-size: 1.2rem;">2</div>
+             </div>
+             <div class="flex" style="flex-direction: column; flex: 1; background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; align-items: center; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="text-xs text-muted mb-1">Remaining</div>
+                <div style="font-weight: 600; color: #a78bfa; font-size: 1.2rem;">13</div>
+             </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- New Student Dashboard Screen -->
+  <div id="student-dashboard" class="screen">
+    <header class="app-header">
+      <div>
+        <h1 class="text-gradient" style="font-size: 1.8rem; display: inline-block;">Habuild</h1>
+        <span style="font-weight: 300; font-size: 1.2rem; color: var(--text-muted); margin-left: 0.5rem;">| Dashboard</span>
+      </div>
+      <button class="btn btn-outline" onclick="backToStudio()">
+        <i data-lucide="video"></i> Back to Live Class
+      </button>
+    </header>
+    
+    <div style="padding: 2rem; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+      <div class="flex" style="flex-direction: column; gap: 1.5rem;">
+        <div class="glass-panel flex items-center justify-between">
+          <div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Goal Progress</h2>
+            <p class="text-muted">You're doing great this month!</p>
+          </div>
+          <div class="progress-ring" style="width: 150px; height: 150px; margin: 0;">
+            <svg width="150" height="150">
+              <circle class="ring-bg" cx="75" cy="75" r="65" stroke-width="12"></circle>
+              <circle class="ring-fg" id="dashboard-progress-ring" cx="75" cy="75" r="65" stroke-width="12" style="stroke-dasharray: 408; stroke-dashoffset: 408; transition: stroke-dashoffset 1s ease;"></circle>
+            </svg>
+            <div class="progress-text" style="font-size: 1.8rem;">75%</div>
+          </div>
+        </div>
+        
+        <div class="glass-panel">
+          <h2 class="text-sm text-muted uppercase mb-4">AI Recommendations</h2>
+          <div class="insight-list">
+            <div class="insight-item" style="border-left: 3px solid var(--secondary);">
+              <i data-lucide="activity" style="color: var(--secondary)"></i>
+              <div>
+                <div style="font-weight: 600;">Focus on Lower Back</div>
+                <div class="text-sm text-muted">AI noticed tension in your Shalabhasan. Try our 5-min stretch routine.</div>
+              </div>
+            </div>
+            <div class="insight-item" style="border-left: 3px solid var(--success);">
+              <i data-lucide="droplet" style="color: var(--success)"></i>
+              <div>
+                <div style="font-weight: 600;">Hydration Alert</div>
+                <div class="text-sm text-muted">You're burning more calories this week. Drink 2.5L water daily.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex" style="flex-direction: column; gap: 1.5rem;">
+        <div class="glass-panel">
+          <h2 class="text-sm text-muted uppercase mb-4">Gamification & Streaks</h2>
+          <div class="flex gap-4 mb-6">
+            <div style="flex: 1; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(0,0,0,0)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+              <i data-lucide="flame" size="32" style="color: #f59e0b; margin: 0 auto 0.5rem auto; display: block;"></i>
+              <div style="font-size: 1.8rem; font-weight: bold; color: #f59e0b;">5 Days</div>
+              <div class="text-sm text-muted">Current Streak</div>
+            </div>
+            <div style="flex: 1; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(0,0,0,0)); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+              <i data-lucide="award" size="32" style="color: #10b981; margin: 0 auto 0.5rem auto; display: block;"></i>
+              <div style="font-size: 1.8rem; font-weight: bold; color: #10b981;">1,250</div>
+              <div class="text-sm text-muted">Fit Points</div>
+            </div>
+          </div>
+          
+          <h3 class="text-sm text-muted uppercase mb-4">Badges</h3>
+          <div class="flex gap-4">
+            <div class="flex" style="flex-direction: column; align-items: center; gap: 0.5rem;">
+              <div class="badge-icon" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1)); border-color: rgba(37, 99, 235, 0.5); box-shadow: 0 0 15px rgba(37, 99, 235, 0.2); width: 60px; height: 60px; font-size: 1.5rem;">
+                <i data-lucide="activity" style="color: #3b82f6;" size="24"></i>
+              </div>
+              <div class="text-xs font-bold text-center">Posture Pro</div>
+            </div>
+            <div class="flex" style="flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0.5;">
+              <div class="badge-icon" style="background: rgba(255,255,255,0.05); border-color: var(--glass-border); width: 60px; height: 60px; font-size: 1.5rem;">
+                <i data-lucide="lock" style="color: var(--text-muted);" size="24"></i>
+              </div>
+              <div class="text-xs font-bold text-center">10 Day Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="text-sm text-muted uppercase mb-4">Weekly Leaderboard</h2>
+          <div class="insight-list">
+            
+            <div class="insight-item" style="background: transparent; border: 1px solid var(--glass-border);">
+              <div class="flex items-center gap-3">
+                <div style="font-weight: 700; color: #fbbf24; width: 20px;">#1</div>
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: #fbbf24; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000;">
+                  SJ
+                </div>
+                <div>
+                  <div style="font-weight: 600;">Sneha J.</div>
+                  <div class="text-xs text-muted">Morning Batch</div>
+                </div>
+              </div>
+              <div style="font-weight: 700; color: var(--primary);">1,420 FP</div>
+            </div>
+
+            <div class="insight-item" style="background: rgba(236, 72, 153, 0.1); border: 1px solid var(--primary); transform: scale(1.02);">
+              <div class="flex items-center gap-3">
+                <div style="font-weight: 700; color: var(--text-main); width: 20px;">#2</div>
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff;">
+                  You
+                </div>
+                <div>
+                  <div style="font-weight: 600;">You</div>
+                  <div class="text-xs text-primary" style="color: var(--primary);">Only 170 FP to #1!</div>
+                </div>
+              </div>
+              <div style="font-weight: 700; color: var(--primary);">1,250 FP</div>
+            </div>
+
+            <div class="insight-item" style="background: transparent; border: 1px solid var(--glass-border);">
+              <div class="flex items-center gap-3">
+                <div style="font-weight: 700; color: #cd7f32; width: 20px;">#3</div>
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: #cd7f32; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff;">
+                  RK
+                </div>
+                <div>
+                  <div style="font-weight: 600;">Rahul K.</div>
+                  <div class="text-xs text-muted">Evening Batch</div>
+                </div>
+              </div>
+              <div style="font-weight: 700; color: var(--primary);">1,180 FP</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- App Container (Instructor) -->
+  <div id="instructor-app" class="screen">
+    <header class="app-header">
+      <div>
+        <h1 class="text-gradient" style="font-size: 1.8rem; display: inline-block;">Habuild</h1>
+        <span style="font-weight: 300; font-size: 1.2rem; color: var(--text-muted); margin-left: 0.5rem;">| Command Center</span>
+      </div>
+      <div class="flex gap-4 items-center">
+        <div style="position: relative; cursor: pointer;">
+          <i data-lucide="bell" style="color: var(--text-muted);"></i>
+          <span style="position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--bg-color);"></span>
+        </div>
+        <button class="btn btn-outline" onclick="goHome()">
+          <i data-lucide="log-out"></i> Exit
+        </button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 1400px; margin: 0 auto;">
+      
+      <!-- Row 1: Top Section -->
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <!-- Live Cohort Alert -->
+        <div class="glass-panel alert-banner" style="margin: 0; background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9)) padding-box, linear-gradient(135deg, var(--danger), transparent) border-box; border: 1px solid transparent; border-left: 4px solid var(--danger);">
+          <div class="flex items-center gap-4" style="flex: 1;">
+            <div style="background: rgba(239, 68, 68, 0.2); border-radius: 50%; padding: 1rem;">
+              <i data-lucide="alert-triangle" size="40" style="color: var(--danger)"></i>
+            </div>
+            <div>
+              <strong style="font-size: 1.3rem;">Live Cohort Alert</strong><br>
+              <span class="text-sm text-muted">15% of students are currently struggling with Shalabhasan (Lower back stress detected).</span>
+            </div>
+          </div>
+          <button class="btn" style="padding: 0.8rem 1.5rem; font-size: 1rem; white-space: nowrap;" aria-label="Broadcast Message to Cohort" onclick="openBroadcastModal()">
+            <i data-lucide="mic"></i> Broadcast Message
+          </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="glass-panel" style="margin: 0; display: flex; flex-direction: column;">
+          <h2 class="text-sm text-muted uppercase mb-4">Quick Actions</h2>
+          <div style="display: flex; flex-direction: column; gap: 1rem; flex: 1;">
+            <button class="btn btn-outline" style="justify-content: center; gap: 0.5rem; padding: 1rem; text-align: center; width: 100%; align-items: center;" onclick="openCustomPollModal()">
+              <i data-lucide="message-circle" style="color: var(--secondary);"></i>
+              <div style="text-align: left;">
+                <div style="font-weight: 600; font-size: 0.9rem;">Custom Poll</div>
+                <div class="text-xs text-muted mt-1" style="white-space: normal;">Post question with options</div>
+              </div>
+            </button>
+            <button class="btn btn-outline" style="justify-content: center; gap: 0.5rem; padding: 1rem; text-align: center; width: 100%; align-items: center;" onclick="openPollResultsModal()">
+              <i data-lucide="bar-chart-2" style="color: var(--primary);"></i>
+              <div style="text-align: left;">
+                <div style="font-weight: 600; font-size: 0.9rem;">View Last Poll Results</div>
+                <div class="text-xs text-muted mt-1" style="white-space: normal;">See how class answered</div>
+              </div>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: WhatsApp Feedback -->
-      <div class="layout-col">
-        <div class="panel">
-          <h2><i data-lucide="message-circle"></i> GenAI Personalized Feedback</h2>
-          <div class="chat-mockup">
-            <div class="chat-bubble chat-bot">
-              <strong>Habuild Bot</strong><br>
-              Great session today! We noticed your knees were bending during Shalabhasan.
-            </div>
-            <div class="chat-bubble chat-bot" style="display: flex; gap: 10px; align-items: center;">
-              <div style="width: 50px; height: 50px; background: #334155; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                <i data-lucide="play-circle"></i>
+      <!-- Row 2: Middle Section -->
+      <div style="display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem;">
+        <!-- Batch Overview & Live Engagement -->
+        <div class="glass-panel flex" style="flex-direction: column;">
+          <div class="flex justify-between items-center mb-6">
+            <h2 style="margin: 0;">Batch Overview</h2>
+            <select class="batch-select">
+              <option selected>Evening Batch B</option>
+              <option>Morning Batch A</option>
+            </select>
+          </div>
+          
+          <div class="stats-grid" style="gap: 1.5rem;">
+            <div class="stat-box flex items-center gap-4" style="border: none; background: rgba(255,255,255,0.03); border-radius: 16px;">
+              <div class="badge-icon" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--success); width: 60px; height: 60px;">
+                <i data-lucide="users" size="28"></i>
               </div>
               <div>
-                <em>AI Generated Tip</em><br>
-                <span style="color: #60a5fa; cursor: pointer;">Watch 15s correction</span>
+                <div class="text-sm text-muted">Total Enrolled</div>
+                <div class="stat-value" style="margin: 0;">2,450</div>
+                <div class="text-xs flex items-center gap-1 mt-1" style="color: var(--success); font-weight: 600;"><i data-lucide="trending-up" size="12"></i> ~9.4% Retention</div>
               </div>
             </div>
-            <div class="chat-bubble chat-user">
-              11
+            <div class="stat-box flex items-center gap-4" style="border: none; background: rgba(255,255,255,0.03); border-radius: 16px;">
+              <div class="badge-icon" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: #3b82f6; width: 60px; height: 60px;">
+                <i data-lucide="video" size="28"></i>
+              </div>
+              <div>
+                <div class="text-sm text-muted">Sessions Conducted</div>
+                <div class="stat-value" style="margin: 0;">15<span class="text-muted" style="font-size:1.2rem; font-weight:400;">/30</span></div>
+                <div class="text-xs text-muted flex items-center gap-1 mt-1"><i data-lucide="calendar" size="12"></i> 15 Pending</div>
+              </div>
             </div>
-            <div class="chat-bot chat-bubble">
-              Awesome! You've pledged for tomorrow's back pain session. See you on the mat!
+          </div>
+
+          <!-- Live Engagement Graph (Area Chart) -->
+          <h3 class="text-sm text-muted uppercase mt-6 mb-4">Live Engagement</h3>
+          <div style="display: flex; gap: 0.5rem; flex: 1; min-height: 150px;">
+            <!-- Y-axis Labels -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 28px; color: var(--text-muted); font-size: 0.7rem; text-align: right; width: 30px;">
+              <span>3.0k</span>
+              <span>2.5k</span>
+              <span>2.0k</span>
+              <span>1.5k</span>
+              <span>1.0k</span>
+              <span>500</span>
+              <span>0</span>
+            </div>
+            <div style="flex: 1; position: relative;">
+              <svg viewBox="0 0 500 150" style="width: 100%; height: 100%; preserveAspectRatio: none;">
+                <defs>
+                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.4" />
+                    <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0,150 L0,80 C50,80 100,20 150,40 C200,60 250,110 300,90 C350,70 400,20 450,30 L500,40 L500,150 Z" fill="url(#areaGradient)" />
+                <path d="M0,80 C50,80 100,20 150,40 C200,60 250,110 300,90 C350,70 400,20 450,30 L500,40" fill="none" stroke="var(--primary)" stroke-width="3" />
+                
+                <!-- Data points -->
+                <circle cx="0" cy="80" r="4" fill="white" stroke="var(--primary)" stroke-width="2" />
+                <circle cx="150" cy="40" r="4" fill="white" stroke="var(--primary)" stroke-width="2" />
+                <circle cx="300" cy="90" r="4" fill="white" stroke="var(--primary)" stroke-width="2" />
+                <circle cx="450" cy="30" r="4" fill="white" stroke="var(--primary)" stroke-width="2" />
+                <circle cx="500" cy="40" r="4" fill="white" stroke="var(--primary)" stroke-width="2" />
+              </svg>
+              <!-- Timeline Labels -->
+              <div style="position: relative; height: 20px; width: 100%; color: var(--text-muted); font-size: 0.75rem; margin-top: 0.5rem; font-weight: 500;">
+                <span style="position: absolute; left: 0%; transform: translateX(0);">0m</span>
+                <span style="position: absolute; left: 30%; transform: translateX(-50%);">10m</span>
+                <span style="position: absolute; left: 60%; transform: translateX(-50%);">20m</span>
+                <span style="position: absolute; left: 90%; transform: translateX(-50%);">30m</span>
+                <span style="position: absolute; left: 100%; transform: translateX(-100%);">Now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date Attendance Analysis & Attendance Grid -->
+        <div class="flex" style="flex-direction: column; gap: 1.5rem;">
+          <div class="glass-panel">
+            <h3 class="text-sm text-muted uppercase mb-4">Date Attendance Analysis</h3>
+            <div class="flex items-center gap-4 mb-6">
+              <div class="search-input flex items-center gap-2" style="flex: 1; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);">
+                <i data-lucide="calendar" size="18" style="color: var(--secondary);"></i>
+                <input type="text" id="date-attendance-picker" style="background: transparent; border: none; color: white; outline: none; width: 100%; font-family: inherit; font-size: 0.95rem; font-weight: 500;" placeholder="Select Date Range" value="Jun 01, 2026 - Jun 07, 2026">
+              </div>
+              <button class="btn" onclick="showToast('Analysis complete', 'check')" style="padding: 0.6rem 1.5rem;">Analyze</button>
+            </div>
+            
+            <div class="flex justify-between items-center p-4" style="background: rgba(0,0,0,0.2); border-radius: 16px;">
+              <div>
+                <div class="text-sm text-muted mb-1">Attendance on Selected Range</div>
+                <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main); display: flex; align-items: baseline; gap: 0.5rem;">
+                  1,842 <span class="text-sm text-muted" style="font-weight:400;">Avg. Students</span>
+                </div>
+              </div>
+              <div class="progress-ring" style="width: 80px; height: 80px; margin: 0;">
+                <svg width="80" height="80">
+                  <circle class="ring-bg" cx="40" cy="40" r="34" stroke-width="8"></circle>
+                  <circle class="ring-fg" cx="40" cy="40" r="34" stroke-width="8" style="stroke-dasharray: 213.6; stroke-dashoffset: 53.4; stroke: var(--success);"></circle>
+                </svg>
+                <div class="progress-text" style="font-size: 1rem; color: var(--success);">75%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <h3 class="text-sm text-muted uppercase mb-4">Attendance Grid</h3>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem;">
+              <!-- 7 vertical cards -->
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px solid var(--glass-border);">
+                <div class="text-xs text-muted uppercase font-bold">Mon</div>
+                <div class="text-sm font-semibold my-1">Jun 01</div>
+                <div class="text-sm font-bold" style="color: var(--success);">82%</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px solid var(--glass-border);">
+                <div class="text-xs text-muted uppercase font-bold">Tue</div>
+                <div class="text-sm font-semibold my-1">Jun 02</div>
+                <div class="text-sm font-bold" style="color: var(--success);">85%</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px solid var(--glass-border);">
+                <div class="text-xs text-muted uppercase font-bold">Wed</div>
+                <div class="text-sm font-semibold my-1">Jun 03</div>
+                <div class="text-sm font-bold" style="color: var(--warning);">71%</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px solid var(--glass-border);">
+                <div class="text-xs text-muted uppercase font-bold">Thu</div>
+                <div class="text-sm font-semibold my-1">Jun 04</div>
+                <div class="text-sm font-bold" style="color: var(--success);">88%</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px solid var(--glass-border);">
+                <div class="text-xs text-muted uppercase font-bold">Fri</div>
+                <div class="text-sm font-semibold my-1">Jun 05</div>
+                <div class="text-sm font-bold" style="color: var(--danger);">64%</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px dashed var(--glass-border); opacity: 0.6;">
+                <div class="text-xs text-muted uppercase font-bold">Sat</div>
+                <div class="text-sm font-semibold my-1">Jun 06</div>
+                <div class="text-sm font-bold" style="color: var(--text-muted);">--</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem 0; text-align: center; border: 1px dashed var(--glass-border); opacity: 0.6;">
+                <div class="text-xs text-muted uppercase font-bold">Sun</div>
+                <div class="text-sm font-semibold my-1">Jun 07</div>
+                <div class="text-sm font-bold" style="color: var(--text-muted);">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Bottom Section -->
+      <div style="display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem;">
+        <!-- Student Management (Data Table) -->
+        <div class="glass-panel">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h2 style="margin: 0;">Student Management</h2>
+              <p class="text-sm text-muted">Search & inspect student health histories</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="search-bar" style="margin: 0; min-width: 300px;">
+                <div class="search-input flex items-center gap-2" style="padding: 0.5rem 1rem; border-radius: 20px;">
+                  <i data-lucide="search" size="16" class="text-muted"></i>
+                  <input type="text" id="student-search" placeholder="Search students..." style="background: transparent; border: none; color: white; outline: none; width: 100%; font-family: inherit;">
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Full Data Table Layout -->
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                  <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Student</th>
+                  <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Last Session</th>
+                  <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Health Score</th>
+                  <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Issues Detected</th>
+                  <th class="tooltip" style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">
+                    Health Trend <i data-lucide="info" size="10" style="margin-left: 0.3rem; vertical-align: middle;"></i>
+                    <span class="tooltiptext">Visualizes recent physical stress & engagement</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbo👏>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-3">
+                      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">AS</div>
+                      <div>
+                        <div style="font-weight: 600;">Aarav Sharma</div>
+                        <div class="text-xs text-muted">ID: HAB-8429</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="font-size: 0.9rem;">Today, 07:00 AM</div>
+                    <div class="text-xs text-muted">Morning Batch A</div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-2">
+                      <div class="progress-ring" style="width: 36px; height: 36px; margin: 0;">
+                        <svg width="36" height="36">
+                          <circle class="ring-bg" cx="18" cy="18" r="15" stroke-width="4"></circle>
+                          <circle class="ring-fg" cx="18" cy="18" r="15" stroke-width="4" style="stroke-dasharray: 94.2; stroke-dashoffset: 26.37; stroke: var(--warning);"></circle>
+                        </svg>
+                        <div class="progress-text" style="font-size: 0.65rem; font-weight: 600; color: var(--warning);">72</div>
+                      </div>
+                      <span class="text-xs text-muted">/100</span>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="color: var(--danger); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.3rem;">
+                      <i data-lucide="alert-circle" size="14"></i> Lower back stress
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                      <path d="M0,15 Q10,15 20,10 T40,5 T60,18" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-3">
+                      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">PS</div>
+                      <div>
+                        <div style="font-weight: 600;">Priya Singh</div>
+                        <div class="text-xs text-muted">ID: HAB-1120</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="font-size: 0.9rem;">Yesterday</div>
+                    <div class="text-xs text-muted">Evening Batch B</div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-2">
+                      <div class="progress-ring" style="width: 36px; height: 36px; margin: 0;">
+                        <svg width="36" height="36">
+                          <circle class="ring-bg" cx="18" cy="18" r="15" stroke-width="4"></circle>
+                          <circle class="ring-fg" cx="18" cy="18" r="15" stroke-width="4" style="stroke-dasharray: 94.2; stroke-dashoffset: 5.65; stroke: var(--success);"></circle>
+                        </svg>
+                        <div class="progress-text" style="font-size: 0.65rem; font-weight: 600; color: var(--success);">94</div>
+                      </div>
+                      <span class="text-xs text-muted">/100</span>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="color: var(--success); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.3rem;">
+                      <i data-lucide="check-circle" size="14"></i> Good form
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                      <path d="M0,15 Q10,5 20,8 T40,4 T60,2" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-3">
+                      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #f59e0b, #d97706); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">RK</div>
+                      <div>
+                        <div style="font-weight: 600;">Rohan Kumar</div>
+                        <div class="text-xs text-muted">ID: HAB-2391</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="font-size: 0.9rem;">2 Days Ago</div>
+                    <div class="text-xs text-muted">Morning Batch A</div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-2">
+                      <div class="progress-ring" style="width: 36px; height: 36px; margin: 0;">
+                        <svg width="36" height="36">
+                          <circle class="ring-bg" cx="18" cy="18" r="15" stroke-width="4"></circle>
+                          <circle class="ring-fg" cx="18" cy="18" r="15" stroke-width="4" style="stroke-dasharray: 94.2; stroke-dashoffset: 42.39; stroke: var(--warning);"></circle>
+                        </svg>
+                        <div class="progress-text" style="font-size: 0.65rem; font-weight: 600; color: var(--warning);">55</div>
+                      </div>
+                      <span class="text-xs text-muted">/100</span>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="color: var(--warning); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.3rem;">
+                      <i data-lucide="alert-triangle" size="14"></i> Shoulder stiffness
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                      <path d="M0,5 Q10,10 20,8 T40,15 T60,18" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-3">
+                      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ec4899, #be185d); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">SM</div>
+                      <div>
+                        <div style="font-weight: 600;">Sneha Mishra</div>
+                        <div class="text-xs text-muted">ID: HAB-5524</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="font-size: 0.9rem;">Today, 07:00 AM</div>
+                    <div class="text-xs text-muted">Morning Batch A</div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-2">
+                      <div class="progress-ring" style="width: 36px; height: 36px; margin: 0;">
+                        <svg width="36" height="36">
+                          <circle class="ring-bg" cx="18" cy="18" r="15" stroke-width="4"></circle>
+                          <circle class="ring-fg" cx="18" cy="18" r="15" stroke-width="4" style="stroke-dasharray: 94.2; stroke-dashoffset: 14.13; stroke: var(--success);"></circle>
+                        </svg>
+                        <div class="progress-text" style="font-size: 0.65rem; font-weight: 600; color: var(--success);">85</div>
+                      </div>
+                      <span class="text-xs text-muted">/100</span>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="color: var(--success); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.3rem;">
+                      <i data-lucide="check-circle" size="14"></i> Improving flexibility
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                      <path d="M0,15 Q10,12 20,10 T40,5 T60,4" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-3">
+                      <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">VJ</div>
+                      <div>
+                        <div style="font-weight: 600;">Vikram Joshi</div>
+                        <div class="text-xs text-muted">ID: HAB-1902</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="font-size: 0.9rem;">Yesterday</div>
+                    <div class="text-xs text-muted">Evening Batch B</div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div class="flex items-center gap-2">
+                      <div class="progress-ring" style="width: 36px; height: 36px; margin: 0;">
+                        <svg width="36" height="36">
+                          <circle class="ring-bg" cx="18" cy="18" r="15" stroke-width="4"></circle>
+                          <circle class="ring-fg" cx="18" cy="18" r="15" stroke-width="4" style="stroke-dasharray: 94.2; stroke-dashoffset: 47.1; stroke: var(--danger);"></circle>
+                        </svg>
+                        <div class="progress-text" style="font-size: 0.65rem; font-weight: 600; color: var(--danger);">50</div>
+                      </div>
+                      <span class="text-xs text-muted">/100</span>
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <div style="color: var(--danger); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.3rem;">
+                      <i data-lucide="alert-circle" size="14"></i> Knee pain reported
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                      <path d="M0,5 Q10,12 20,15 T40,18 T60,18" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interaction History & Actions -->
+        <div class="glass-panel" style="background: linear-gradient(to bottom, var(--glass-bg), rgba(239, 68, 68, 0.05)); border-top: 4px solid var(--danger); min-height: 250px; display: flex; flex-direction: column;">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-sm font-bold uppercase" style="margin: 0;">Interaction History & Actions</h2>
+            <div class="flex gap-2">
+              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; border-radius: 8px;"><i data-lucide="chevron-left" size="14"></i></button>
+              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; border-radius: 8px;"><i data-lucide="chevron-right" size="14"></i></button>
+            </div>
+          </div>
+          <div style="margin-bottom: 1rem; padding: 0.8rem; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid var(--secondary);">
+            <div style="font-weight: bold; font-size: 1rem; color: var(--primary);">Aarav Sharma</div>
+            <div class="text-xs text-muted mt-1"><i data-lucide="calendar" size="12" style="display:inline;"></i> Enrolled: Jan 15, 2026</div>
+          </div>
+          <div class="timeline" style="flex: 1; overflow-y: auto;">
+            <div class="timeline-item">
+              <div class="text-sm font-bold">Automated Call Made</div>
+              <div class="text-xs text-muted">Today, 11:00 AM</div>
+              <p class="text-xs mt-1 text-muted">AI discussed posture concerns and encouraged consistency.</p>
+            </div>
+            <div class="timeline-item">
+              <div class="text-sm font-bold">Automated WA Nudge Sent</div>
+              <div class="text-xs text-muted">Today, 09:30 AM</div>
+              <p class="text-xs mt-1 text-muted">Sent motivational video after 2 consecutive absences.</p>
+            </div>
+            <div class="timeline-item">
+              <div class="text-sm font-bold">Correction Video Sent</div>
+              <div class="text-xs text-muted">Yesterday, 08:15 AM</div>
+              <p class="text-xs mt-1 text-muted">Sent personalized 15s correction for Shalabhasan.</p>
+            </div>
+          </div>
+          <button class="btn btn-outline mt-4" style="width: 100%; justify-content: center;" onclick="showToast('Call requested', 'phone')">
+            <i data-lucide="phone"></i> Request Manual Call
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Custom Poll Modal -->
+  <div id="custom-poll-modal" class="modal-overlay">
+    <div class="modal-content glass-panel" style="max-width: 500px; width: 90%;">
+      <div class="flex justify-between items-center mb-4">
+        <h2 style="margin: 0; font-size: 1.25rem;">Create Custom Poll</h2>
+        <button class="close-modal" onclick="closeCustomPollModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Question</label>
+          <input type="text" placeholder="e.g. How is the pace of the class?" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: white; outline: none; font-family: inherit;">
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Options</label>
+          <input type="text" placeholder="Option 1" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: white; margin-bottom: 0.5rem; outline: none; font-family: inherit;">
+          <input type="text" placeholder="Option 2" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: white; outline: none; font-family: inherit;">
+        </div>
+        <button class="btn" style="width: 100%; justify-content: center; margin-top: 1rem;" onclick="postCustomPoll()">
+          <i data-lucide="send"></i> Post Poll to WA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poll Results Modal -->
+  <div id="poll-results-modal" class="modal-overlay">
+    <div class="modal-content glass-panel" style="max-width: 400px; width: 90%;">
+      <div class="flex justify-between items-center mb-4">
+        <h2 style="margin: 0; font-size: 1.25rem;">Poll Results</h2>
+        <button class="close-modal" onclick="closePollResultsModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div>
+          <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-main);">How are you feeling after today's session?</div>
+          <div class="text-xs text-muted">2,105 responses</div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span style="font-weight: 500;">Energized</span> <span style="color: var(--success); font-weight: bold;">75%</span></div>
+            <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px;">
+              <div style="width: 75%; background: var(--success); height: 100%; border-radius: 4px;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span style="font-weight: 500;">Tired but good</span> <span style="color: var(--primary); font-weight: bold;">20%</span></div>
+            <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px;">
+              <div style="width: 20%; background: var(--primary); height: 100%; border-radius: 4px;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span style="font-weight: 500;">Exhausted</span> <span style="color: var(--warning); font-weight: bold;">5%</span></div>
+            <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px;">
+              <div style="width: 5%; background: var(--warning); height: 100%; border-radius: 4px;"></div>
             </div>
           </div>
         </div>
@@ -395,89 +1510,356 @@
     </div>
   </div>
 
-  <!-- INSTRUCTOR TAB -->
-  <div id="instructor-tab" class="tab-content">
-    <div class="instructor-layout">
+  <!-- Broadcast Modal -->
+  <div id="broadcast-modal" class="modal-overlay" onclick="if(event.target === this) closeBroadcastModal()">
+    <div class="modal-content">
+      <button class="close-modal" aria-label="Close modal" onclick="closeBroadcastModal()"><i data-lucide="x" size="18"></i></button>
+      <h2>Broadcast to Cohort</h2>
+      <p class="text-sm text-muted mb-4">Send a quick WhatsApp nudge to all students in Morning Batch A.</p>
+      <textarea class="search-input" style="width: 100%; height: 100px; resize: none; margin-bottom: 1rem;" placeholder="Type your message here... e.g., Focus on your breathing!"></textarea>
+      <div class="flex justify-end gap-2">
+        <button class="btn btn-outline" onclick="closeBroadcastModal()">Cancel</button>
+        <button class="btn" onclick="submitBroadcast()"><i data-lucide="send" size="16"></i> Send Nudge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A/V Settings Modal -->
+  <div id="settings-modal" class="modal-overlay" onclick="if(event.target === this) closeSettingsModal()">
+    <div class="modal-content">
+      <button class="close-modal" aria-label="Close modal" onclick="closeSettingsModal()"><i data-lucide="x" size="18"></i></button>
+      <h2>Audio/Video Settings</h2>
+      <p class="text-sm text-muted mb-4">Configure your devices for the best experience.</p>
       
-      <!-- Panel 1: Cohort Health & Analytics -->
-      <div class="panel">
-        <h2><i data-lucide="bar-chart-2"></i> Daily Cohort Analytics</h2>
-        <div class="stat-card">
-          <h3>Total CTV Casters Today</h3>
-          <div class="value">4,208</div>
-          <p style="color: var(--success); font-size: 0.85rem;"><i data-lucide="trending-up" size="14"></i> +12% from yesterday</p>
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div>
+          <label class="text-sm text-muted uppercase block mb-2" style="font-weight: 600;">Camera Source</label>
+          <select class="batch-select" style="width: 100%; padding: 0.8rem; border-radius: 12px; background: rgba(0,0,0,0.3); border-color: var(--glass-border);">
+            <option>FaceTime HD Camera (Built-in)</option>
+            <option>Logitech C920</option>
+            <option>OBS Virtual Camera</option>
+          </select>
         </div>
-        <div class="stat-card" style="border-left-color: var(--primary);">
-          <h3>WA Pledges ('11' / '10')</h3>
-          <div class="value">12,504</div>
-          <p style="color: var(--success); font-size: 0.85rem;"><i data-lucide="trending-up" size="14"></i> High Micro-Commitment</p>
-        </div>
-        <div class="stat-card" style="border-left-color: var(--warning);">
-          <h3>Top Posture Error Today</h3>
-          <div class="value" style="font-size: 1.5rem;">Shalabhasan (Knee Bend)</div>
-          <p style="color: var(--text-muted); font-size: 0.85rem;">Detected in 28% of CV-enabled sessions</p>
-        </div>
-      </div>
-
-      <!-- Panel 2: AI Call-Bot Retention System -->
-      <div class="panel" style="grid-column: span 2;">
-        <h2><i data-lucide="phone-call"></i> Predictive ML & AI Bot Interventions</h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Review automated interventions performed by the Aisha AI Call-Bot to mitigate user churn.</p>
-        
-        <div class="churn-list">
-          <div class="churn-item">
-            <div>
-              <h4>Rahul M. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Morning 7AM)</span></h4>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: Missed 2 consecutive sessions</p>
-              <div class="bot-action"><i data-lucide="check-circle" size="14"></i> Intervention Success: Aisha AI rescheduled user to 6 PM Evening Batch</div>
-            </div>
-            <div style="text-align: right;">
-              <div class="risk-high">92% Initial Churn Risk</div>
-              <div class="risk-low" style="font-size: 0.85rem; margin-top: 0.25rem;">Mitigated</div>
-            </div>
-          </div>
-
-          <div class="churn-item">
-            <div>
-              <h4>Priya S. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Evening 6PM)</span></h4>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: Missed 1 session, Low CTV Usage</p>
-              <div class="bot-action" style="color: var(--warning)"><i data-lucide="message-square" size="14"></i> Intervention: Automated WA Nudge Sent with CTV Gamification</div>
-            </div>
-            <div style="text-align: right;">
-              <div class="risk-medium">65% Initial Churn Risk</div>
-              <div style="font-size: 0.85rem; color: var(--warning); margin-top: 0.25rem;">Awaiting response</div>
-            </div>
-          </div>
-
-          <div class="churn-item">
-            <div>
-              <h4>Amit K. <span style="font-weight: 400; color: var(--text-muted); font-size: 0.85rem;">(Cohort: Laughter Yoga)</span></h4>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: High Engagement, 30-Day Streak</p>
-              <div class="bot-action" style="color: var(--primary)"><i data-lucide="star" size="14"></i> Action: Sent Premium Subscription Upgrade Offer</div>
-            </div>
-            <div style="text-align: right;">
-              <div class="risk-low">5% Churn Risk</div>
-              <div style="font-size: 0.85rem; color: var(--success); margin-top: 0.25rem;">High Conversion Intent</div>
-            </div>
-          </div>
+        <div>
+          <label class="text-sm text-muted uppercase block mb-2" style="font-weight: 600;">Microphone Source</label>
+          <select class="batch-select" style="width: 100%; padding: 0.8rem; border-radius: 12px; background: rgba(0,0,0,0.3); border-color: var(--glass-border);">
+            <option>MacBook Pro Microphone</option>
+            <option>External USB Mic</option>
+            <option>AirPods Pro</option>
+          </select>
         </div>
       </div>
+      
+      <div class="flex justify-end gap-2 mt-6">
+        <button class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
+        <button class="btn" onclick="closeSettingsModal(); showToast('Settings saved', 'check')">Save Changes</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- Video Modal -->
+  <div id="video-modal" class="modal-overlay" onclick="if(event.target === this) closeVideoModal()">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeVideoModal()"><i data-lucide="x" size="18"></i></button>
+      <h2>Posture Correction</h2>
+      <p class="text-sm text-muted">Watch this quick 15s tip to straighten your right knee.</p>
+      <div class="video-placeholder-container">
+        <div style="position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+          <button class="btn" style="border-radius: 50%; width: 60px; height: 60px; padding: 0; justify-content: center;" onclick="showToast('Video playing...', 'info')">
+            <i data-lucide="play" fill="currentColor"></i>
+          </button>
+        </div>
+        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0bauto=format&fit=crop&q=80&w=800&h=450" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.6;" alt="Video thumbnail">
+      </div>
     </div>
   </div>
 
   <script>
+    // Initialize icons
     lucide.createIcons();
 
-    function switchTab(tabId) {
-      // Update buttons
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      event.currentTarget.classList.add('active');
-
-      // Update content
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-      document.getElementById(tabId + '-tab').classList.add('active');
+    // Toast Notification Logic
+    function showToast(message, icon = 'info', duration = 3000) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      
+      let iconHtml = '';
+      if (icon === 'tv') iconHtml = '<i data-lucide="tv"></i>';
+      else if (icon === 'check') iconHtml = '<i data-lucide="check-circle" style="color: var(--success)"></i>';
+      else if (icon === 'phone') iconHtml = '<i data-lucide="phone"></i>';
+      else if (icon === 'bar-chart-2') iconHtml = '<i data-lucide="bar-chart-2"></i>';
+      else if (icon === 'settings') iconHtml = '<i data-lucide="settings"></i>';
+      else iconHtml = '<i data-lucide="info"></i>';
+      
+      toast.innerHTML = `${iconHtml} <span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+      
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
     }
+
+    // Video Controls Logic
+    let isMicMuted = false;
+    let isVideoOff = false;
+
+    function toggleMic() {
+      isMicMuted = !isMicMuted;
+      const btn = document.getElementById('mic-btn');
+      if (isMicMuted) {
+        btn.classList.add('muted');
+        btn.innerHTML = '<i data-lucide="mic-off"></i>';
+        showToast('Microphone muted', 'info');
+      } else {
+        btn.classList.remove('muted');
+        btn.innerHTML = '<i data-lucide="mic"></i>';
+        showToast('Microphone unmuted', 'info');
+      }
+      lucide.createIcons({ root: btn });
+    }
+
+    function toggleVideo() {
+      isVideoOff = !isVideoOff;
+      const btn = document.getElementById('interaction-video-btn');
+      const avatar = document.getElementById('camera-off-avatar');
+      const videoEl = document.getElementById('user-video-feed');
+      const studentApp = document.getElementById('student-app');
+      
+      if (isVideoOff) {
+        btn.innerHTML = '<i data-lucide="video-off"></i>';
+        btn.classList.add('muted');
+        if(avatar) avatar.classList.add('active');
+        if(videoEl) videoEl.style.display = 'none';
+        studentApp.classList.add('video-off-mode');
+        showToast('Camera turned off', 'info');
+      } else {
+        btn.innerHTML = '<i data-lucide="video"></i>';
+        btn.classList.remove('muted');
+        if(avatar) avatar.classList.remove('active');
+        if(videoEl) videoEl.style.display = 'block';
+        studentApp.classList.remove('video-off-mode');
+        showToast('Camera turned on', 'info');
+      }
+      lucide.createIcons({ root: btn });
+    }
+
+    // Emoji Shower Logic
+    function triggerEmojiShower(emoji) {
+      showToast(`${emoji} sent!`);
+      const container = document.getElementById('instructor-video-box');
+      if (!container) return;
+      
+      for (let i = 0; i < 15; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.textContent = emoji;
+        el.style.left = `${Math.random() * 80 + 10}%`;
+        el.style.animationDelay = `${Math.random() * 0.5}s`;
+        container.appendChild(el);
+        
+        setTimeout(() => {
+          el.remove();
+        }, 2000);
+      }
+    }
+
+    // Instructor Quick Actions
+    function sendPacePoll() {
+      showToast('Poll sent to cohort: How is the pace', 'bar-chart-2');
+    }
+    
+    // Custom Poll Logic
+    function openCustomPollModal() {
+      document.getElementById('custom-poll-modal').classList.add('active');
+    }
+    function closeCustomPollModal() {
+      document.getElementById('custom-poll-modal').classList.remove('active');
+    }
+    function postCustomPoll() {
+      closeCustomPollModal();
+      showToast('Custom Poll sent via WhatsApp/Telegram', 'message-circle');
+    }
+
+    // Poll Results Logic
+    function openPollResultsModal() {
+      document.getElementById('poll-results-modal').classList.add('active');
+    }
+    function closePollResultsModal() {
+      document.getElementById('poll-results-modal').classList.remove('active');
+    }
+
+    // Cast to TV Logic
+    function castToTV() {
+      const btn = document.querySelector('.ctv-btn');
+      if (btn.classList.contains('connected')) return;
+      
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<i data-lucide="loader" class="spin"></i> Connecting...';
+      lucide.createIcons({ root: btn });
+      showToast('Connecting to TV...', 'tv', 2500);
+      
+      setTimeout(() => {
+        btn.innerHTML = '<i data-lucide="check"></i> Connected';
+        btn.style.background = 'var(--success)';
+        btn.style.borderColor = 'var(--success)';
+        btn.classList.add('connected');
+        lucide.createIcons({ root: btn });
+        showToast('Successfully connected to TV', 'check');
+        
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+          btn.style.background = '';
+          btn.style.borderColor = '';
+          btn.classList.remove('connected');
+          lucide.createIcons({ root: btn });
+        }, 5000);
+      }, 2500);
+    }
+
+    // Focus Mode Logic
+    function toggleFocusMode() {
+      const studentApp = document.getElementById('student-app');
+      studentApp.classList.toggle('focus-mode-active');
+      const btn = document.getElementById('focus-btn');
+      if (studentApp.classList.contains('focus-mode-active')) {
+          btn.innerHTML = '<i data-lucide="minimize"></i> Exit Focus';
+          showToast('Focus Mode Enabled', 'info');
+      } else {
+          btn.innerHTML = '<i data-lucide="maximize"></i> Focus Mode';
+          showToast('Focus Mode Disabled', 'info');
+      }
+      lucide.createIcons({ root: btn });
+    }
+
+    // Escape key to exit focus mode
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const studentApp = document.getElementById('student-app');
+        if (studentApp && studentApp.classList.contains('focus-mode-active')) {
+          toggleFocusMode();
+        }
+      }
+    });
+
+    // Settings Modal Logic
+    function openSettingsModal() {
+      document.getElementById('settings-modal').classList.add('active');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('active');
+    }
+
+    // Video Modal Logic
+    function openVideoModal() {
+      document.getElementById('video-modal').classList.add('active');
+    }
+    function closeVideoModal() {
+      document.getElementById('video-modal').classList.remove('active');
+    }
+
+    // Broadcast Modal Logic
+    function openBroadcastModal() {
+      document.getElementById('broadcast-modal').classList.add('active');
+    }
+    function closeBroadcastModal() {
+      document.getElementById('broadcast-modal').classList.remove('active');
+    }
+    function submitBroadcast() {
+      closeBroadcastModal();
+      const textarea = document.querySelector('#broadcast-modal textarea');
+      if (textarea) textarea.value = '';
+      showToast('WhatsApp Nudge Broadcasted!', 'check');
+    }
+
+    // Navigation Logic
+    function openApp(role) {
+      document.getElementById('selection-screen').classList.remove('active');
+      
+      const overlay = document.getElementById('loading-overlay');
+      if (overlay) overlay.classList.add('active');
+      
+      setTimeout(() => {
+        if (overlay) overlay.classList.remove('active');
+        
+        if(role === 'student') {
+          document.getElementById('student-app').classList.add('active');
+          // Trigger animations for progress rings
+          setTimeout(() => {
+            const ring = document.getElementById('student-progress-ring');
+            if(ring) ring.style.strokeDashoffset = '78.5'; // 75% of 314
+          }, 100);
+        } else {
+          document.getElementById('instructor-app').classList.add('active');
+        }
+      }, 1500);
+    }
+
+    function goHome() {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('selection-screen').classList.add('active');
+    }
+
+    // Mock Search Logic for Instructor UI
+    function mockSearch() {
+      const input = document.getElementById('student-search');
+      if (input.value.trim() !== "") {
+        document.getElementById('search-empty').style.display = 'none';
+        const details = document.getElementById('student-details');
+        details.style.display = 'block';
+        
+        let studentName = input.value.split('(')[0].trim();
+        if (!studentName) studentName = 'Student';
+        const callBtn = document.getElementById('request-call-btn');
+        if (callBtn) {
+          callBtn.innerHTML = `<i data-lucide="phone"></i> Request Call with ${studentName}`;
+          lucide.createIcons({ root: callBtn });
+        }
+        
+        // Reset animation
+        details.style.animation = 'none';
+        details.offsetHeight; /* trigger reflow */
+        details.style.animation = null; 
+      }
+    }
+    
+    function openDashboard() {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const dashboard = document.getElementById('student-dashboard');
+      if (dashboard) {
+        dashboard.classList.add('active');
+        // Trigger dashboard progress ring animation
+        setTimeout(() => {
+          const ring = document.getElementById('dashboard-progress-ring');
+          if(ring) ring.style.strokeDashoffset = '110';
+        }, 100);
+      } else {
+        showToast('Dashboard coming soon!', 'info');
+      }
+    }
+    
+    function backToStudio() {
+      document.getElementById('student-dashboard').classList.remove('active');
+      document.getElementById('student-app').classList.add('active');
+    }
+
+    // Add enter key listener for search
+    document.getElementById('student-search').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') mockSearch();
+    });
+
+    // Initialize Flatpickr
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof flatpickr !== 'undefined') {
+        flatpickr("#date-attendance-picker", {
+          mode: "range",
+          maxDate: "today",
+          defaultDate: ["2026-06-01", "2026-06-03"]
+        });
+      }
+    });
   </script>
 </body>
 </html>
